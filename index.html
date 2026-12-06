@@ -5,7 +5,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Servidor multimedia</title>
-
     <style>
         body {
             font-family: Arial, sans-serif;
@@ -14,7 +13,6 @@
             text-align: center;
             padding: 60px 20px;
         }
-
         main {
             max-width: 480px;
             margin: auto;
@@ -22,41 +20,27 @@
             background: white;
             border-radius: 12px;
         }
-
-        a {
-            color: #0969da;
-        }
-
-        .incidencia {
-            margin-top: 35px;
-            font-size: 14px;
-        }
-
-        .estado {
-            color: #666;
-            font-size: 14px;
-        }
+        a { color: #0969da; }
+        .incidencia { margin-top: 35px; font-size: 14px; }
+        .estado { color: #666; }
+        #server-link { display: none; }
     </style>
 </head>
-
 <body>
     <main>
         <h2>Servidor multimedia</h2>
 
-        <p class="estado">
-            Accediendo al servidor...
+        <p class="estado" id="status">
+            Obteniendo dirección del servidor...
         </p>
 
         <p>
-            <a id="server-link"
-               href="https://reporting-character-loud-gps.trycloudflare.com/">
-                Entrar ahora
-            </a>
+            <a id="server-link" href="#">Entrar ahora</a>
         </p>
 
         <div class="incidencia">
-            ¿No puedes acceder o tienes algún problema?
-            <br><br>
+            ¿Tienes algún problema?
+            <br>
             <a href="https://github.com/italobrama/italobrama/issues/new">
                 Comunicar una incidencia
             </a>
@@ -64,12 +48,37 @@
     </main>
 
     <script>
-        const serverLink = document.getElementById("server-link");
-        const serverUrl = serverLink.href;
+        const link = document.getElementById("server-link");
+        const status = document.getElementById("status");
 
-        setTimeout(() => {
-            window.location.replace(serverUrl);
-        }, 3000);
+        fetch("./server.json", { cache: "no-store" })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error("No se pudo obtener server.json");
+                }
+                return response.json();
+            })
+            .then(data => {
+                const url = new URL(data.url);
+
+                if (url.protocol !== "https:" ||
+                    !url.hostname.endsWith(".trycloudflare.com")) {
+                    throw new Error("Dirección no válida");
+                }
+
+                link.href = url.href;
+                link.style.display = "inline";
+                status.textContent = "Accediendo al servidor...";
+
+                setTimeout(() => {
+                    window.location.replace(url.href);
+                }, 3000);
+            })
+            .catch(error => {
+                console.error(error);
+                status.textContent =
+                    "No se ha podido obtener la dirección del servidor. Puedes comunicar una incidencia.";
+            });
     </script>
 </body>
 </html>
